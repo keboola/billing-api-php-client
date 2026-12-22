@@ -189,7 +189,7 @@ class InternalClientTest extends TestCase
         $request = $mock->getLastRequest();
         self::assertNotNull($request);
         self::assertEquals('test agent', $request->getHeaderLine('User-Agent'));
-        self::assertTrue($logsHandler->hasInfoThatContains('GET https://example.com/credits : 200'));
+        self::assertTrue($logsHandler->hasDebugThatContains('GET https://example.com/credits : 200'));
     }
 
     public function testRetrySuccess(): void
