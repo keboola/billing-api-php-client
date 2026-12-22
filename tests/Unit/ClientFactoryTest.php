@@ -50,6 +50,32 @@ class ClientFactoryTest extends TestCase
         $client->recordJobDuration('project-id', 'job-id', 'keboola.component', 'standard', [], 1.0);
     }
 
+    public function testCreateManageClientSendsTheTokenOfTheGivenFile(): void
+    {
+        $file = (string) tempnam(sys_get_temp_dir(), 'token');
+        self::assertNotSame('', $file);
+        file_put_contents($file, "token-of-the-file\n");
+        $mock = new MockHandler([
+            new Response(200, [], '{}'),
+        ]);
+
+        try {
+            $client = (new ClientFactory())->createManageClient(
+                'https://example.com/',
+                null,
+                ['handler' => HandlerStack::create($mock)],
+                $file,
+            );
+            $client->recordJobDuration('project-id', 'job-id', 'keboola.component', 'standard', [], 1.0);
+        } finally {
+            unlink($file);
+        }
+
+        $request = $mock->getLastRequest();
+        self::assertNotNull($request);
+        self::assertSame('Bearer token-of-the-file', $request->getHeaderLine('X-Kubernetes-Authorization'));
+    }
+
     public function testCreateClientAuthenticatesWithStorageApiToken(): void
     {
         $mock = new MockHandler([
